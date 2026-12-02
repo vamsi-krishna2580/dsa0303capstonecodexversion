@@ -1,1 +1,1 @@
-{"compilerOptions":{"composite":true,"module":"ESNext","moduleResolution":"Bundler","allowSyntheticDefaultImports":true},"include":["vite.config.ts"]}
+{"compilerOptions":{"composite":true,"module":"ESNext","moduleResolution":"Bundler","target":"ES2022","lib":["ESNext"],"types":["node"],"skipLibCheck":true,"allowSyntheticDefaultImports":true},"include":["vite.config.ts"]}
