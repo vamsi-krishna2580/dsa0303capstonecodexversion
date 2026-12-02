@@ -1,0 +1,15 @@
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/research_assistant}
+    username: ${SPRING_DATASOURCE_USERNAME:research_user}
+    password: ${SPRING_DATASOURCE_PASSWORD:research_password}
+  jpa:
+    hibernate.ddl-auto: validate
+    open-in-view: false
+  servlet.multipart.max-file-size: ${MAX_UPLOAD_MB:25}MB
+  servlet.multipart.max-request-size: ${MAX_UPLOAD_MB:25}MB
+  flyway.enabled: true
+app:
+  jwt-secret: ${APP_JWT_SECRET:development-only-secret-change-this-to-at-least-32-characters}
+  nlp-base-url: ${APP_NLP_BASE_URL:http://localhost:8000}
+  upload-dir: ${APP_UPLOAD_DIR:./uploads}

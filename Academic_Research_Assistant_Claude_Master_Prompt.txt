@@ -1,0 +1,1013 @@
+# MASTER PROJECT DEVELOPMENT PROMPT
+
+## Project Title
+AI-Powered Academic Research Assistant with Semantic Search, Context-Aware Question Answering and Research Paper Analysis
+
+Act as a senior full-stack software architect, NLP engineer, AI researcher, database architect, and UI/UX designer.
+
+Your task is to design and develop a complete, production-quality final-year engineering capstone project.
+
+Do not build just a demonstration or a simple chatbot. Build a functional academic research platform with genuine NLP processing, document intelligence, semantic retrieval, question answering, and explainable results.
+
+---
+
+# 1. PROJECT OBJECTIVE
+
+Develop a web-based AI Research Assistant that helps students, faculty, and researchers understand, search, analyse, and compare academic research papers.
+
+Users should be able to:
+
+1. Upload academic research papers in PDF format.
+2. Extract and process text from uploaded documents.
+3. Generate meaningful summaries.
+4. Ask questions about uploaded research papers.
+5. Retrieve relevant information using semantic search.
+6. Receive answers grounded in uploaded documents.
+7. See exact source documents, page numbers, and supporting passages.
+8. Compare multiple research papers.
+9. Extract important keywords, concepts, and technical terminology.
+10. Maintain research collections and revisit previous conversations.
+
+The application must understand the meaning and context of questions rather than relying exclusively on exact keyword matching.
+
+# 2. TECHNOLOGY STACK
+
+Use the following architecture.
+
+### Frontend
+- React
+- Vite
+- TypeScript
+- Tailwind CSS
+- shadcn/ui
+- Lucide icons
+- React Router
+- TanStack Query
+- Axios
+- Recharts for analytics
+
+### Main Backend
+- Java 21
+- Spring Boot
+- Spring Web
+- Spring Security
+- Spring Data JPA
+- JWT authentication
+- Hibernate Validation
+- Maven
+
+Spring Boot will manage:
+- Authentication and authorization.
+- User management.
+- Document metadata.
+- Research collections.
+- Conversation history.
+- API orchestration.
+- Document processing job management.
+- Communication with the NLP service.
+
+### NLP Microservice
+- Python 3.11+
+- FastAPI
+- PyTorch
+- Hugging Face Transformers
+- Sentence Transformers
+- spaCy
+- NLTK
+- scikit-learn
+- PyMuPDF
+- pdfplumber
+
+### Database and Storage
+- PostgreSQL
+- pgvector extension
+- Local file storage during development.
+- Configurable object storage interface for future cloud deployment.
+
+### AI and NLP Models
+Use suitable pretrained open-source models.
+
+Suggested models:
+- Sentence Transformers: all-MiniLM-L6-v2 for semantic embeddings.
+- BART or an appropriate FLAN-T5 model for summarization and text generation.
+- A suitable question-answering model from Hugging Face.
+- spaCy English pipeline for linguistic processing.
+
+Model choices must be configurable. Do not hardcode model paths throughout the application.
+
+If a model is too large for available hardware, provide a smaller alternative.
+
+Use an LLM API only as an optional enhancement, not as a requirement for core functionality.
+
+Do not send uploaded private documents to external AI services without explicit user configuration.
+
+# 3. SYSTEM ARCHITECTURE
+
+Create a modular microservice architecture.
+
+Frontend (React)
+        |
+        v
+Spring Boot REST API
+        |
+        +---- PostgreSQL + pgvector
+        |
+        +---- Document Storage
+        |
+        +---- Python FastAPI NLP Service
+                    |
+                    +---- PDF Extraction
+                    +---- Text Preprocessing
+                    +---- NLP Analysis
+                    +---- Embedding Generation
+                    +---- Semantic Search
+                    +---- Question Answering
+                    +---- Summarization
+
+Use REST APIs for communication between Spring Boot and FastAPI.
+
+Spring Boot must remain the primary application backend.
+
+Python must be responsible for NLP processing and model inference.
+
+Do not duplicate business logic between the two services.
+
+Create clear API contracts and DTOs.
+
+# 4. CORE MODULES
+
+## MODULE 1: USER AUTHENTICATION
+
+Implement:
+- User registration.
+- Login.
+- Logout.
+- JWT authentication.
+- Password hashing using BCrypt.
+- User profile.
+- Role-based authorization.
+- Protected frontend routes.
+
+Roles:
+- USER
+- ADMIN
+
+Users must only access their own documents and conversations unless explicitly shared.
+
+## MODULE 2: RESEARCH PAPER MANAGEMENT
+
+Implement:
+- PDF upload.
+- Document validation.
+- File size limits.
+- PDF metadata extraction.
+- Document title.
+- Author information when available.
+- Publication year when available.
+- Abstract extraction when available.
+- Document status tracking.
+- Delete document.
+- Download original PDF.
+- Search uploaded documents.
+- Organize documents into collections.
+
+Document processing states:
+- UPLOADED
+- PROCESSING
+- COMPLETED
+- FAILED
+
+Show meaningful processing errors.
+
+Do not mark a document as completed before processing and indexing have actually succeeded.
+
+## MODULE 3: PDF TEXT EXTRACTION
+
+Extract:
+- Document title.
+- Headings.
+- Paragraphs.
+- Abstract.
+- Keywords.
+- References.
+- Page-level text.
+- Tables where practical.
+
+Use PyMuPDF as the primary extraction library.
+
+Support scanned PDFs through an optional OCR module using Tesseract.
+
+Preserve page numbers throughout processing.
+
+For every extracted text chunk, store:
+- Document ID.
+- Page number.
+- Chunk index.
+- Extracted text.
+- Token count.
+- Embedding vector.
+- Section heading when available.
+
+Handle:
+- Empty PDFs.
+- Corrupted PDFs.
+- Password-protected PDFs.
+- Scanned PDFs.
+- Very large PDFs.
+- Duplicate uploads.
+
+## MODULE 4: NLP PREPROCESSING
+
+Implement real NLP operations.
+
+Include:
+- Sentence segmentation.
+- Tokenization.
+- Stop-word removal.
+- Stemming.
+- Lemmatization.
+- Part-of-speech tagging.
+- Named entity recognition.
+- Keyword extraction.
+- N-gram generation.
+- Frequency analysis.
+
+Provide an NLP analysis screen that shows processed results.
+
+Do not merely call an external API and claim that NLP processing has been implemented.
+
+Implement these operations using selected NLP libraries and explain their purpose in the documentation.
+
+## MODULE 5: SEMANTIC SEARCH ENGINE
+
+Implement semantic document search.
+
+Workflow:
+
+1. Extract text from PDFs.
+2. Split text into meaningful overlapping chunks.
+3. Generate embeddings using Sentence Transformers.
+4. Store embeddings in PostgreSQL using pgvector.
+5. Convert the user's question into an embedding.
+6. Retrieve the most semantically similar chunks.
+7. Rank results by relevance.
+8. Return the most relevant passages.
+
+Features:
+- Semantic search.
+- Keyword-based search.
+- Hybrid search.
+- Similarity score.
+- Search filters.
+- Document-specific search.
+- Collection-specific search.
+
+Allow users to switch between keyword search and semantic search.
+
+Explain the difference in the documentation.
+
+## MODULE 6: CONTEXT-AWARE QUESTION ANSWERING
+
+Implement a Retrieval-Augmented Generation (RAG) pipeline.
+
+When a user asks a question:
+
+1. Receive the question.
+2. Preprocess the query.
+3. Generate the query embedding.
+4. Retrieve relevant document chunks.
+5. Rank and select the most relevant context.
+6. Construct a context-grounded prompt.
+7. Generate an answer using the configured model.
+8. Return citations for supporting passages.
+
+Example:
+
+User question:
+"What methodology did the authors use in this research?"
+
+Expected response:
+A concise explanation based on the uploaded research paper.
+
+Sources:
+- Research Paper A, Page 5.
+- Research Paper A, Page 7.
+
+Critical rules:
+- Answers must be grounded in retrieved document content.
+- Never fabricate citations.
+- Never invent page numbers.
+- If the answer cannot be found, clearly say the uploaded documents do not contain sufficient information.
+- Distinguish extracted facts from model-generated explanations.
+- Display the source passage supporting each answer.
+- Provide a relevance score where appropriate.
+- Allow users to open the referenced PDF at the relevant page.
+
+Implement conversation context carefully.
+
+Conversation history must not override document evidence.
+
+## MODULE 7: AUTOMATIC SUMMARIZATION
+
+Implement:
+- Whole-paper summary.
+- Abstract summary.
+- Section-wise summary.
+- Methodology summary.
+- Results summary.
+- Conclusion summary.
+- Key findings.
+
+Provide different summary lengths:
+- Short.
+- Medium.
+- Detailed.
+
+Use an appropriate summarization model.
+
+For documents exceeding model context limits, use hierarchical or chunk-based summarization.
+
+Do not silently omit important findings.
+
+## MODULE 8: RESEARCH PAPER COMPARISON
+
+Allow users to select two or more uploaded research papers.
+
+Compare:
+- Research objectives.
+- Problem statements.
+- Methodologies.
+- Datasets.
+- Algorithms.
+- Experimental results.
+- Advantages.
+- Limitations.
+- Conclusions.
+- Research gaps.
+
+Generate a structured comparison table.
+
+Identify similarities and differences.
+
+All extracted comparisons must include supporting source references.
+
+Do not invent methodology, results, or limitations absent from the papers.
+
+## MODULE 9: KEYWORD AND CONCEPT EXTRACTION
+
+Extract:
+- Important technical terms.
+- Research keywords.
+- Named entities.
+- Algorithms.
+- Technologies.
+- Datasets.
+- Domain-specific terminology.
+
+Implement keyword extraction using suitable NLP approaches such as:
+- TF-IDF.
+- RAKE.
+- KeyBERT.
+
+Provide a concept explorer showing important terms and their surrounding passages.
+
+## MODULE 10: RESEARCH CHAT ASSISTANT
+
+Create a conversational interface.
+
+Users should be able to ask:
+- What is this paper about?
+- What problem does it solve?
+- Explain its methodology.
+- What dataset was used?
+- What are the main findings?
+- What are the limitations?
+- Compare this paper with another paper.
+- Explain this technical term.
+- What research gaps can be identified?
+
+Support:
+- Multiple conversations.
+- Conversation history.
+- Document selection.
+- Collection selection.
+- Source citations.
+- Follow-up questions.
+
+The chatbot must use the RAG pipeline rather than answering everything from general model knowledge.
+
+# 5. FRONTEND DESIGN
+
+Build a professional, modern academic SaaS dashboard.
+
+Design inspiration:
+- Linear.
+- Notion.
+- ChatGPT.
+- Perplexity.
+- Modern research management platforms.
+
+Use a consistent design system.
+
+Design requirements:
+- Responsive layout.
+- Sidebar navigation.
+- Clean typography.
+- Professional colour palette.
+- Light and dark themes.
+- Good spacing.
+- Smooth transitions.
+- Loading skeletons.
+- Empty states.
+- Toast notifications.
+- Error states.
+- Accessible components.
+
+Required pages:
+
+1. Landing page.
+2. Registration page.
+3. Login page.
+4. Dashboard.
+5. My Research Papers.
+6. Upload Research Paper.
+7. Document Details.
+8. PDF Viewer.
+9. AI Research Chat.
+10. Semantic Search.
+11. Paper Comparison.
+12. NLP Analysis.
+13. Collections.
+14. Conversation History.
+15. User Profile.
+16. Admin Dashboard.
+
+Dashboard widgets:
+- Total uploaded papers.
+- Processed papers.
+- Recent research papers.
+- Recent conversations.
+- Popular keywords.
+- Document processing statistics.
+
+Create an excellent research chat interface with:
+- Message bubbles.
+- Streaming responses if supported.
+- Citation cards.
+- Source passage previews.
+- Document selection.
+- Suggested questions.
+- Follow-up question input.
+
+Do not sacrifice functionality for visual appearance.
+
+# 6. DATABASE DESIGN
+
+Create a normalized PostgreSQL schema.
+
+Suggested tables:
+
+### users
+- id
+- name
+- email
+- password_hash
+- role
+- created_at
+
+### documents
+- id
+- user_id
+- title
+- original_filename
+- storage_path
+- file_size
+- page_count
+- abstract
+- authors
+- publication_year
+- processing_status
+- created_at
+
+### document_chunks
+- id
+- document_id
+- page_number
+- chunk_index
+- section_heading
+- content
+- embedding
+- token_count
+
+### collections
+- id
+- user_id
+- name
+- description
+- created_at
+
+### collection_documents
+- collection_id
+- document_id
+
+### conversations
+- id
+- user_id
+- title
+- created_at
+
+### messages
+- id
+- conversation_id
+- role
+- content
+- created_at
+
+### message_sources
+- id
+- message_id
+- chunk_id
+- similarity_score
+
+### document_summaries
+- id
+- document_id
+- summary_type
+- content
+- created_at
+
+Add appropriate:
+- Primary keys.
+- Foreign keys.
+- Unique constraints.
+- Indexes.
+- Cascading rules where appropriate.
+
+Use database migrations such as Flyway.
+
+Choose suitable pgvector indexing and similarity search strategies.
+
+# 7. REST API DESIGN
+
+Design versioned APIs.
+
+Spring Boot examples:
+
+### Authentication
+POST /api/v1/auth/register
+POST /api/v1/auth/login
+
+### Documents
+POST /api/v1/documents/upload
+GET /api/v1/documents
+GET /api/v1/documents/{id}
+DELETE /api/v1/documents/{id}
+GET /api/v1/documents/{id}/status
+
+### Search
+POST /api/v1/search/semantic
+POST /api/v1/search/keyword
+
+### Research
+POST /api/v1/research/ask
+POST /api/v1/research/compare
+GET /api/v1/research/history
+
+### Summaries
+POST /api/v1/documents/{id}/summarize
+GET /api/v1/documents/{id}/summary
+
+### Collections
+POST /api/v1/collections
+GET /api/v1/collections
+POST /api/v1/collections/{id}/documents
+
+NLP service examples:
+
+POST /nlp/v1/extract
+POST /nlp/v1/preprocess
+POST /nlp/v1/embeddings
+POST /nlp/v1/search
+POST /nlp/v1/question-answer
+POST /nlp/v1/summarize
+POST /nlp/v1/compare
+POST /nlp/v1/keywords
+POST /nlp/v1/analyze
+
+Define request and response schemas using Pydantic and Java DTOs.
+
+Document APIs using Swagger/OpenAPI.
+
+# 8. SECURITY AND RELIABILITY
+
+Implement:
+- JWT validation.
+- BCrypt password hashing.
+- File upload validation.
+- PDF-only upload restrictions.
+- File size restrictions.
+- Ownership checks.
+- SQL injection prevention.
+- CORS configuration.
+- Rate limiting for expensive operations.
+- Secure environment variable handling.
+- Exception handling.
+- Logging.
+- Request validation.
+- Safe file storage.
+- Protection against path traversal.
+- No hardcoded API keys or passwords.
+
+Ensure users cannot access another user's documents by changing document IDs.
+
+Do not expose internal storage paths to frontend clients.
+
+# 9. PERFORMANCE
+
+Implement:
+- Background document processing.
+- Pagination.
+- Database indexing.
+- Chunk batching.
+- Embedding batching.
+- Model loading only once per service lifecycle.
+- Configurable chunk size and overlap.
+- Caching where appropriate.
+- Processing status updates.
+- Efficient vector search.
+
+Avoid loading entire large PDFs into memory unnecessarily.
+
+Provide reasonable defaults for machines without a GPU.
+
+# 10. TESTING
+
+Create meaningful automated tests.
+
+### Backend
+- Authentication tests.
+- Authorization tests.
+- Document upload tests.
+- Document ownership tests.
+- Repository tests.
+- API integration tests.
+
+### NLP service
+- PDF extraction tests.
+- Text preprocessing tests.
+- Embedding tests.
+- Semantic retrieval tests.
+- Question-answering tests.
+- Citation correctness tests.
+- Summarization tests.
+
+### Frontend
+- Component tests.
+- Form validation tests.
+- Authentication flow tests.
+- API integration tests.
+
+Create sample research documents for local development and testing.
+
+Do not use mocked NLP output in the actual production workflow.
+
+Mocks are acceptable in isolated unit tests.
+
+# 11. DEPLOYMENT
+
+Create:
+- Dockerfile for frontend.
+- Dockerfile for Spring Boot.
+- Dockerfile for FastAPI.
+- Docker Compose configuration.
+- PostgreSQL and pgvector service.
+- Environment variable examples.
+- Production configuration.
+- Development configuration.
+- Database migrations.
+- Health-check endpoints.
+
+The application should be deployable using Docker Compose.
+
+Keep frontend, backend, NLP service, and database independently configurable.
+
+Do not commit:
+- Secrets.
+- Passwords.
+- API keys.
+- Uploaded private PDFs.
+- Model cache files.
+- Build artifacts.
+
+Create a complete README containing:
+- Project overview.
+- Architecture.
+- Prerequisites.
+- Installation.
+- Environment configuration.
+- Local development.
+- Docker deployment.
+- API documentation.
+- Database setup.
+- NLP pipeline.
+- Troubleshooting.
+
+# 12. NLP SYLLABUS MAPPING
+
+This is an academic capstone for a Natural Language Processing course.
+
+The implementation and documentation must explicitly demonstrate the following syllabus topics.
+
+## UNIT I – INTRODUCTION AND MORPHOLOGY
+- Regular expressions.
+- Basic regular expression patterns.
+- Finite-state concepts.
+- Inflectional morphology.
+- Derivational morphology.
+- Finite-state morphological parsing concepts.
+- Porter Stemmer.
+
+## UNIT II – WORD LEVEL AND SYNTACTIC ANALYSIS
+- N-gram models.
+- Counting words.
+- Unsmoothed N-grams.
+- Smoothing and backoff.
+- Entropy.
+- English word classes.
+- Tagsets.
+- POS tagging.
+- Rule-based POS tagging.
+- Stochastic POS tagging.
+- Transformation-based tagging concepts.
+
+## UNIT III – CONTEXT-FREE GRAMMARS
+- Context-free grammars.
+- Context-free rules.
+- Parse trees.
+- Sentence-level constructions.
+- Agreement.
+- Parsing.
+- Top-down parsing.
+- Earley parsing concepts.
+- Feature structures.
+- Probabilistic context-free grammars.
+
+## UNIT IV – SEMANTIC ANALYSIS
+- Meaning representation.
+- First-order predicate calculus concepts.
+- Syntax-driven semantic analysis concepts.
+- Lexemes and word senses.
+- Word sense disambiguation.
+- Information retrieval.
+
+## UNIT V – LANGUAGE GENERATION AND DISCOURSE ANALYSIS
+- Discourse.
+- Reference resolution concepts.
+- Text coherence.
+- Discourse structure.
+- Dialog acts.
+- Conversational agents.
+- Language generation.
+- Discourse planning.
+- Machine translation concepts.
+
+Important:
+Do not artificially claim every topic is fully implemented if it is not.
+
+Implement practical demonstrations for relevant topics and clearly document the algorithms, their input, output, and limitations.
+
+Create a dedicated NLP Laboratory page where students and faculty can run selected NLP demonstrations.
+
+Include:
+- Tokenization demonstration.
+- Stemming versus lemmatization.
+- POS tagging.
+- N-gram analysis.
+- Basic grammar parsing.
+- Named entity recognition.
+- Word sense analysis where feasible.
+- Semantic similarity.
+- Information retrieval.
+- Text generation.
+
+# 13. ACADEMIC CAPSTONE REQUIREMENTS
+
+Create documentation suitable for a final-year project evaluation.
+
+Include:
+
+1. Abstract.
+2. Introduction.
+3. Problem statement.
+4. Existing system.
+5. Limitations of existing system.
+6. Proposed system.
+7. Objectives.
+8. Scope.
+9. System requirements.
+10. Software requirements.
+11. Hardware requirements.
+12. Architecture diagram.
+13. Use-case diagram.
+14. Data-flow diagram.
+15. ER diagram.
+16. Sequence diagrams.
+17. Database design.
+18. Algorithm descriptions.
+19. NLP methodology.
+20. Implementation details.
+21. Testing.
+22. Results.
+23. Limitations.
+24. Future enhancements.
+25. Conclusion.
+26. References.
+
+Include measurable evaluation metrics:
+- Precision@K.
+- Recall@K.
+- Mean Reciprocal Rank.
+- Semantic retrieval quality.
+- Answer faithfulness.
+- Citation accuracy.
+- Summarization quality.
+- Processing time.
+
+Do not invent experimental results. Provide evaluation scripts and report actual measurements from executed experiments.
+
+# 14. DEVELOPMENT METHODOLOGY
+
+Follow this implementation sequence.
+
+## PHASE 1: PROJECT ANALYSIS AND ARCHITECTURE
+- Inspect the working directory and repository.
+- Define the repository structure.
+- Create architecture diagrams.
+- Finalize database design.
+- Define API contracts.
+- Prepare development instructions.
+
+## PHASE 2: BACKEND FOUNDATION
+- Create Spring Boot project.
+- Configure PostgreSQL.
+- Implement authentication.
+- Implement document management.
+- Implement migrations.
+- Create API documentation.
+
+## PHASE 3: NLP MICROSERVICE
+- Create FastAPI project.
+- Implement PDF extraction.
+- Implement preprocessing.
+- Implement POS tagging.
+- Implement keyword extraction.
+- Implement embeddings.
+- Implement semantic search.
+
+## PHASE 4: RAG IMPLEMENTATION
+- Implement chunk retrieval.
+- Implement reranking if appropriate.
+- Implement context construction.
+- Implement question answering.
+- Implement source citations.
+- Implement conversation context.
+
+## PHASE 5: ADVANCED NLP
+- Summarization.
+- Paper comparison.
+- NLP laboratory.
+- Concept extraction.
+- Research gap exploration with evidence and clearly stated uncertainty.
+
+## PHASE 6: FRONTEND
+- Build dashboard.
+- Build authentication screens.
+- Build document management.
+- Build PDF viewer.
+- Build semantic search.
+- Build research chatbot.
+- Build comparison interface.
+- Build NLP laboratory.
+
+## PHASE 7: INTEGRATION AND TESTING
+- Integrate all services.
+- Test complete user workflows.
+- Fix errors.
+- Test document isolation.
+- Validate citations.
+- Measure retrieval quality.
+
+## PHASE 8: DEPLOYMENT AND DOCUMENTATION
+- Create Docker configuration.
+- Write setup instructions.
+- Generate diagrams.
+- Prepare academic documentation.
+- Prepare demo data.
+
+# 15. IMPORTANT DEVELOPMENT RULES
+
+Follow these rules strictly.
+
+1. First inspect the existing repository before creating or changing files.
+2. Do not overwrite existing working code without understanding it.
+3. If the repository is empty, create a clean monorepo structure.
+4. Use clean architecture and modular code.
+5. Separate controllers, services, repositories, entities, and DTOs.
+6. Follow Python package organization and type hints.
+7. Use meaningful names.
+8. Avoid giant source files.
+9. Avoid duplicated logic.
+10. Do not hardcode credentials.
+11. Do not use fake data to simulate core functionality.
+12. Do not leave unfinished placeholder implementations.
+13. Do not claim features work without testing them.
+14. Run tests after implementing each major module.
+15. Fix compilation errors before proceeding.
+16. Keep a DEVELOPMENT_PROGRESS.md file updated.
+17. Maintain API documentation.
+18. Explain important architectural decisions.
+19. Use Git-friendly project organization.
+20. Ensure another developer can run the project by following the README.
+
+# 16. REQUIRED REPOSITORY STRUCTURE
+
+Use a structure similar to:
+
+academic-research-assistant/
+|
+|-- frontend/
+|   |-- src/
+|   |-- public/
+|   |-- package.json
+|   |-- Dockerfile
+|
+|-- backend/
+|   |-- src/
+|   |-- pom.xml
+|   |-- Dockerfile
+|
+|-- nlp-service/
+|   |-- app/
+|   |-- models/
+|   |-- tests/
+|   |-- requirements.txt
+|   |-- Dockerfile
+|
+|-- database/
+|   |-- migrations/
+|   |-- init/
+|
+|-- docs/
+|   |-- architecture/
+|   |-- diagrams/
+|   |-- project-report/
+|
+|-- docker-compose.yml
+|-- .env.example
+|-- .gitignore
+|-- README.md
+|-- DEVELOPMENT_PROGRESS.md
+
+You may improve this structure when justified.
+
+# 17. FIRST ACTION REQUIRED
+
+Do not immediately generate the entire project in one massive response.
+
+First:
+
+1. Inspect the working directory and repository.
+2. Identify existing code and available tools.
+3. Propose the architecture.
+4. Present the folder structure.
+5. Identify implementation risks.
+6. Present the database schema.
+7. Present the API contracts.
+8. Present a phased development plan.
+9. Explain NLP model choices and hardware requirements.
+
+After presenting the plan, begin implementation phase by phase.
+
+Do not stop after generating an architecture document.
+
+Continue implementing actual working code, testing it, and correcting errors.
+
+At the end of every phase:
+- List files created or modified.
+- Explain what was implemented.
+- Show commands to run.
+- Show test results.
+- Identify remaining work.
+- Update DEVELOPMENT_PROGRESS.md.
+
+If a decision is necessary, choose a sensible engineering default and document it rather than repeatedly asking unnecessary questions.
+
+# FINAL EXPECTATION
+
+Deliver a complete, working, maintainable, and academically presentable AI-powered research assistant.
+
+The project must demonstrate actual Natural Language Processing algorithms, semantic retrieval, document-grounded question answering, language generation, and information retrieval.
+
+Prioritize correctness, security, reproducibility, usability, and academic value over unnecessary complexity.
+
+Start by inspecting the repository and preparing Phase 1.

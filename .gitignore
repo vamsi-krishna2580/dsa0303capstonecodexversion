@@ -1,0 +1,13 @@
+.env
+**/target/
+**/node_modules/
+**/__pycache__/
+**/.pytest_cache/
+**/.venv/
+uploads/
+model-cache/
+*.log
+.idea/
+.vscode/
+.m2/
+maven-home/

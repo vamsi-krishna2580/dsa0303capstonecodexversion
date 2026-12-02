@@ -1,0 +1,9 @@
+CREATE TABLE users (id UUID PRIMARY KEY, name VARCHAR(160) NOT NULL, email VARCHAR(320) NOT NULL UNIQUE, password_hash VARCHAR(255) NOT NULL, role VARCHAR(20) NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE documents (id UUID PRIMARY KEY, user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, title VARCHAR(500) NOT NULL, original_filename VARCHAR(500) NOT NULL, storage_path TEXT NOT NULL, file_size BIGINT NOT NULL, page_count INTEGER NOT NULL DEFAULT 0, abstract_text TEXT, processing_status VARCHAR(20) NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE INDEX documents_user_created_idx ON documents(user_id, created_at DESC);
+CREATE TABLE document_chunks (id UUID PRIMARY KEY, document_id UUID NOT NULL REFERENCES documents(id) ON DELETE CASCADE, page_number INTEGER NOT NULL, chunk_index INTEGER NOT NULL, content TEXT NOT NULL, token_count INTEGER NOT NULL, UNIQUE(document_id,page_number,chunk_index));
+CREATE INDEX chunks_document_idx ON document_chunks(document_id);
+CREATE TABLE collections (id UUID PRIMARY KEY, user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, name VARCHAR(180) NOT NULL, description TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE collection_documents (collection_id UUID REFERENCES collections(id) ON DELETE CASCADE, document_id UUID REFERENCES documents(id) ON DELETE CASCADE, PRIMARY KEY(collection_id,document_id));
+CREATE TABLE conversations (id UUID PRIMARY KEY, user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE, title VARCHAR(300) NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE messages (id UUID PRIMARY KEY, conversation_id UUID NOT NULL REFERENCES conversations(id) ON DELETE CASCADE, role VARCHAR(20) NOT NULL, content TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now());

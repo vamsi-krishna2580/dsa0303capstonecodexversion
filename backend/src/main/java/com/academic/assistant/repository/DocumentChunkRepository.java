@@ -1,0 +1,1 @@
+package com.academic.assistant.repository; import com.academic.assistant.entity.DocumentChunk; import java.util.*; import org.springframework.data.jpa.repository.JpaRepository; public interface DocumentChunkRepository extends JpaRepository<DocumentChunk,UUID>{List<DocumentChunk> findByDocumentUserId(UUID userId); void deleteByDocumentId(UUID documentId);}
